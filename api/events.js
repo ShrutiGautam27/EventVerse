@@ -1,4 +1,4 @@
-// Vercel serverless endpoint. Configure TICKETMASTER_API_KEY in deployment environment variables.
+// Serverless endpoint (also used by the Vite dev server). Set TICKETMASTER_API_KEY on the server.
 const CITY_COORDINATES = { Chandigarh: '30.7333,76.7794', Panchkula: '30.6942,76.8606', Mohali: '30.7046,76.7179' }
 const CATEGORY_MAP = { 'Music': 'Music', 'Arts & Theatre': 'Arts & Theatre', 'Sports': 'Sports', 'Miscellaneous': 'Community' }
 

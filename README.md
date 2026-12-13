@@ -11,8 +11,6 @@
 
 EventVerse is a React single-page app for district events. Visitors can search events, check the weather for the event day, find venues on a live map and book seats. Each booking gives a digital pass with a real, scannable QR code. Organizers can publish their own events, see bookings and revenue, and check guests in at the gate by scanning those QR codes.
 
-**Live demo:** [event-verse-one.vercel.app](https://event-verse-one.vercel.app) (one-click demo account on the login page)
-
 ![Home page](docs/screenshots/home.jpg)
 
 ---
@@ -30,7 +28,6 @@ EventVerse is a React single-page app for district events. Visitors can search e
 - [Testing](#testing)
 - [Accessibility](#accessibility)
 - [Performance](#performance)
-- [Deploy](#deploy)
 - [Known limitations](#known-limitations)
 
 ---
@@ -125,7 +122,6 @@ EventVerse is a React single-page app for district events. Visitors can search e
 | QR | `qrcode-generator` makes the pass QR (MIT, about 6 KB gzipped, pass page only). `jsQR` reads it from the camera (Apache-2.0, about 48 KB gzipped, loaded only when the camera starts). |
 | Tests | Vitest + React Testing Library + jsdom; `jsqr` also decodes the QR inside tests |
 | Lint | oxlint |
-| Hosting | Vercel (`vercel.json` included) |
 
 ---
 
@@ -179,7 +175,7 @@ npm run dev          # opens on http://localhost:5173
 ```
 eventverse-update/
 ├── api/
-│   └── events.js            # Vercel serverless function: Ticketmaster → normalised events
+│   └── events.js            # serverless function: Ticketmaster → normalised events
 ├── docs/screenshots/        # images used in this README
 ├── public/                  # favicon, robots.txt
 ├── src/
@@ -197,7 +193,6 @@ eventverse-update/
 │   ├── style.css            # base design (light + dark)
 │   └── additions.css        # v2/v3 components, focus styles, contrast fixes
 ├── index.html
-├── vercel.json              # build, caching and security headers
 └── vite.config.js           # Vite + Vitest config
 ```
 
@@ -218,7 +213,7 @@ flowchart LR
     Weather[utils/weather.js] --> UI
     QR[QRCode + ticketCode] --> UI
   end
-  Feed -->|GET /api/events| Fn[Vercel function api/events.js]
+  Feed -->|GET /api/events| Fn[Serverless function api/events.js]
   Fn -->|key on server only| TM[Ticketmaster API]
   Weather --> OM[Open-Meteo API]
   UI --> OSM[OpenStreetMap tiles]
@@ -259,7 +254,6 @@ flowchart LR
 | **Performance** | Code splitting, lazy images, non-blocking fonts, memoised cards, debounced search. See [Performance](#performance) |
 | **Testing** | **119 automated tests** in 7 files, all passing. See [Testing](#testing) |
 | **Code quality** | oxlint with 0 warnings; small utility modules with pure functions that are unit tested |
-| **Deployment** | `vercel.json` + steps in [Deploy](#deploy) |
 | **Documentation** | This README, with screenshots, architecture diagram, setup and demo script |
 
 ---
@@ -337,7 +331,7 @@ Lighthouse 12 on the production build (`npm run build && npm run preview`):
 | Discover | Desktop | 59 | 100 | 96 | 100 |
 | Discover | Mobile (slow 4G) | 52 | 100 | 96 | 100 |
 
-> **Best practices is 96 only locally.** `npm run preview` has no serverless function, so `/api/events` returns 404 in the console. On Vercel that call works.
+> **Best practices is 96 only locally.** `npm run preview` has no serverless function, so `/api/events` returns 404 in the console. With a serverless host and a Ticketmaster key that call works.
 >
 > **Performance scores vary.** They move by ±15 between runs on the same laptop. Discover is the slowest page because it loads many large photos from Unsplash.
 
@@ -356,30 +350,6 @@ What was done:
   - Memoised `EventCard`.
   - Weather responses cached for 15 minutes.
   - The event feed refreshes at most every 10 minutes.
-- **Caching on Vercel:** files in `/assets/` are cached for a year (`immutable`, since their names include a hash).
-
----
-
-## Deploy
-
-The project is ready for **Vercel**. It was not deployed as part of this work.
-
-1. Push the project to a GitHub repository (do **not** commit `.env.local`).
-2. On [vercel.com](https://vercel.com), choose **Add New → Project** and import the repository.
-   - Vercel reads `vercel.json`, which sets: framework Vite, install `npm ci`, build `npm run build`, output `dist`.
-   - The `api/events.js` function is detected automatically.
-3. *(Optional, for live events)* Open **Settings → Environment Variables** and add `TICKETMASTER_API_KEY`. Get a free key from developer.ticketmaster.com. Then redeploy.
-4. Open the URL Vercel gives you and paste it at the top of this README as the live demo link.
-
-**What `vercel.json` adds**
-- One-year immutable caching for hashed assets.
-- `X-Content-Type-Options: nosniff`.
-- A strict `Referrer-Policy`.
-- `Permissions-Policy: camera=(self)`, so only EventVerse itself can use the camera (for check-in).
-
-Routing uses `HashRouter` (`/#/events`), so no rewrite rules are needed.
-
-**Other hosts.** Any static host (Netlify, GitHub Pages) can serve `dist/`. The live Ticketmaster feed needs a serverless function, though. Without it the app falls back to demo events.
 
 ---
 
