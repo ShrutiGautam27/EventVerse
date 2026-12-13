@@ -56,7 +56,7 @@ describe('demo account', () => {
     expect(screen.getByText(DEMO_ACCOUNT.email)).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /Try the demo/ }))
 
-    expect(screen.getByText(/Welcome back, Demo User/)).toBeTruthy()
+    expect(await screen.findByText(/Welcome back, Demo User/)).toBeTruthy()
     expect(document.getElementById('passCount').textContent).toBe('2') // only the demo user's own passes
     // The user's real account is untouched
     expect(JSON.parse(localStorage.getItem('eventverseAccount')).email).toBe('shruti@example.com')
@@ -95,7 +95,7 @@ describe('demo account', () => {
     await user.type(screen.getByLabelText('Email'), DEMO_ACCOUNT.email)
     await user.type(screen.getByLabelText('Password'), DEMO_ACCOUNT.password)
     await user.click(within(document.getElementById('loginForm')).getByRole('button', { name: /^Login/ }))
-    expect(screen.getByText(/Welcome back, Demo User/)).toBeTruthy()
+    expect(await screen.findByText(/Welcome back, Demo User/)).toBeTruthy()
     // Seeding twice does not duplicate anything
     expect(store.getState().eventVerse.myEvents.filter((e) => e.id === DEMO_EVENT_ID)).toHaveLength(1)
   })

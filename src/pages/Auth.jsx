@@ -18,10 +18,15 @@ export default function Auth() {
   const [loginForm, setLoginForm] = useState({ email: '', password: '' })
   const [signupForm, setSignupForm] = useState({ name: '', email: '', password: '', confirm: '' })
 
-  const onLogin = (e) => {
+  const [busy, setBusy] = useState(false)
+
+  const onLogin = async (e) => {
     e.preventDefault()
+    if (busy) return
     const email = loginForm.email.trim()
-    const loggedIn = login(email, loginForm.password)
+    setBusy(true)
+    const loggedIn = await login(email, loginForm.password)
+    setBusy(false)
     if (!loggedIn) return showToast('Invalid login details.')
     if (loggedIn.email === DEMO_ACCOUNT.email) return enterDemo()
     showToast(`Welcome back, ${displayName(loggedIn)}!`)
@@ -29,20 +34,23 @@ export default function Auth() {
   }
 
   // Demo account: log in and add its sample passes, hosted event and guests (only once).
-  const enterDemo = () => {
-    login(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)
+  const enterDemo = async () => {
+    await login(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password)
     seedDemo(buildDemoData(getUpcomingEvents(demoEvents)))
     showToast('Logged in to the demo account 🎟️')
     navigate('/dashboard')
   }
 
-  const onSignup = (e) => {
+  const onSignup = async (e) => {
     e.preventDefault()
+    if (busy) return
     const { name, email, password, confirm } = signupForm
     if (!name.trim() || name.includes('@')) return showToast('Please enter your name (not your email).')
     if (password !== confirm) return showToast('Passwords do not match.')
     if (password.length < 6) return showToast('Password must contain at least 6 characters.')
-    signup({ name: name.trim(), email: email.trim(), password })
+    setBusy(true)
+    await signup({ name: name.trim(), email: email.trim(), password })
+    setBusy(false)
     showToast('Account created successfully!')
     navigate('/')
   }
@@ -94,7 +102,7 @@ export default function Auth() {
                   </button>
                 </div>
               </div>
-              <button className="primary-btn full-btn">
+              <button className="primary-btn full-btn" disabled={busy} aria-busy={busy}>
                 Login <i className="fa-solid fa-arrow-right"></i>
               </button>
             </form>
@@ -116,7 +124,7 @@ export default function Auth() {
                 <label htmlFor="confirmPassword">Confirm Password</label>
                 <input type="password" id="confirmPassword" required placeholder="Repeat password" value={signupForm.confirm} onChange={setS('confirm')} />
               </div>
-              <button className="primary-btn full-btn">
+              <button className="primary-btn full-btn" disabled={busy} aria-busy={busy}>
                 Create Account <i className="fa-solid fa-user-plus"></i>
               </button>
             </form>

@@ -127,7 +127,11 @@ describe('wishlist, auth & protected pages', () => {
     await user.type(screen.getByLabelText('Password'), 'secret1')
     await user.type(screen.getByLabelText('Confirm Password'), 'secret1')
     await user.click(screen.getByRole('button', { name: /Create Account/ }))
-    expect(JSON.parse(localStorage.getItem('eventverseUser')).name).toBe('Asha Verma')
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('eventverseUser')).name).toBe('Asha Verma'))
+    const account = JSON.parse(localStorage.getItem('eventverseAccount'))
+    expect(account.password).toBeUndefined()
+    expect(JSON.stringify(account)).not.toContain('secret1')
+    expect(account.passwordHash.hash).toMatch(/^[0-9a-f]{64}$/)
     expect(document.querySelector('.login-btn span').textContent).toBe('Asha')
 
     await user.click(screen.getByText('My Passes', { selector: '.nav-links a' }))
@@ -139,11 +143,11 @@ describe('wishlist, auth & protected pages', () => {
     await user.type(screen.getByLabelText('Email'), 'asha@example.com')
     await user.type(screen.getByLabelText('Password'), 'wrong!')
     await user.click(document.querySelector('#loginForm .primary-btn'))
-    expect(screen.getByText('Invalid login details.')).toBeTruthy()
+    expect(await screen.findByText('Invalid login details.')).toBeTruthy()
     await user.clear(screen.getByLabelText('Password'))
     await user.type(screen.getByLabelText('Password'), 'secret1')
     await user.click(document.querySelector('#loginForm .primary-btn'))
-    expect(JSON.parse(localStorage.getItem('eventverseUser')).email).toBe('asha@example.com')
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('eventverseUser')).email).toBe('asha@example.com'))
   })
 
   it('rejects mismatched signup passwords', async () => {

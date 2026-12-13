@@ -5,7 +5,7 @@
 ![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2-764ABC?logo=redux&logoColor=white)
 ![React Router](https://img.shields.io/badge/React_Router-7-CA4245?logo=reactrouter&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-map-199900?logo=leaflet&logoColor=white)
-![Vitest](https://img.shields.io/badge/tests-115_passing-6E9F18?logo=vitest&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-119_passing-6E9F18?logo=vitest&logoColor=white)
 
 **Discover, book and host events across Chandigarh, Panchkula and Mohali, all in one place.**
 
@@ -141,7 +141,7 @@ npm run dev          # opens on http://localhost:5173
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the dev server with hot reload |
-| `npm test` | Run all 115 tests once |
+| `npm test` | Run all 119 tests once |
 | `npm run lint` | Lint `src/` (0 warnings) |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
@@ -191,9 +191,9 @@ eventverse-update/
 │   ├── store/               # Redux Toolkit slice + store with localStorage persistence
 │   ├── services/            # useEventFeed: demo + live + organizer events merged
 │   ├── hooks/               # useDebounce, usePagination, useCountdown, useEventWeather …
-│   ├── utils/               # ticketCode (pass IDs + QR), organizer (validation, analytics, guest list), demo, ics, weather …
+│   ├── utils/               # ticketCode (pass IDs + QR), password (PBKDF2 hashing), organizer (validation, analytics, guest list), demo, ics, weather …
 │   ├── data/events.js       # 22 demo events + weather locations
-│   ├── test/                # 6 test files, 115 tests
+│   ├── test/                # 7 test files, 119 tests
 │   ├── style.css            # base design (light + dark)
 │   └── additions.css        # v2/v3 components, focus styles, contrast fixes
 ├── index.html
@@ -249,6 +249,7 @@ flowchart LR
 | **State management** | Redux Toolkit slice (`src/store/`) + Context for auth, theme, toasts and UI; `useStore()` adapter |
 | **Forms and validation** | Register, Auth, Edit booking, **Organizer** (`utils/organizer.js → validateEvent`), Check-in (check-character validation of pass IDs); inline error messages linked with `aria-describedby` |
 | **CRUD** | Bookings: create, read, edit, cancel. **Organizer events: create, read, update, delete.** Wishlist: add, remove |
+| **Security** | Passwords are never stored: signup saves a salted **PBKDF2-SHA256** hash (100,000 iterations, Web Crypto API) and login compares hashes (`utils/password.js`) |
 | **Persistence** | localStorage for user, wishlist, bookings, my events, check-ins, theme and recent views; validated on read |
 | **API integration** | Open-Meteo weather (with cache and retry), Ticketmaster via serverless function, Leaflet/OSM map |
 | **Data visualisation** | Organizer analytics: stat cards and CSS bar chart; calendar weather |
@@ -256,7 +257,7 @@ flowchart LR
 | **UI/UX and responsive** | Light and dark themes, checked at 375 px (no sideways scroll on any page) and 1280 px; toasts, loaders, empty states |
 | **Accessibility** | Lighthouse accessibility **100** on every page tested. See [Accessibility](#accessibility) |
 | **Performance** | Code splitting, lazy images, non-blocking fonts, memoised cards, debounced search. See [Performance](#performance) |
-| **Testing** | **115 automated tests** in 6 files, all passing. See [Testing](#testing) |
+| **Testing** | **119 automated tests** in 7 files, all passing. See [Testing](#testing) |
 | **Code quality** | oxlint with 0 warnings; small utility modules with pure functions that are unit tested |
 | **Deployment** | `vercel.json` + steps in [Deploy](#deploy) |
 | **Documentation** | This README, with screenshots, architecture diagram, setup and demo script |
@@ -269,7 +270,7 @@ flowchart LR
 npm test
 ```
 
-**115 tests, 6 files, all passing.** Tests use Vitest, React Testing Library and jsdom. `fetch` is mocked, so tests never call real APIs.
+**119 tests, 7 files, all passing.** Tests use Vitest, React Testing Library and jsdom. `fetch` is mocked, so tests never call real APIs, and every test runs on the same fixed "today" so results do not change as the sample event dates pass.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -278,6 +279,7 @@ npm test
 | `additions.test.jsx` | 19 | Modal focus, tabs, pagination, debounce, retry, toasts, lazy loading |
 | `v3.test.jsx` | 20 | Pass IDs: random, unique, check character catches typos and swaps; signed QR, tampered QR and wrong event detected; QR **decoded with jsQR**; organizer validation, CRUD and analytics; event shows in Discover, Calendar and Map; check-in valid / already / not found; skip link; focus returns after quick search |
 | `v4.test.jsx` | 8 | Demo account (one click and typed), demo pass IDs, gate check-in (valid / wrong event / mistyped), guest list and CSV escaping, sold seats, each user sees only their own passes |
+| `password.test.jsx` | 4 | Password hashing: salted hash only (no password stored), right and wrong password, new salt every time, damaged record, old plain-text account upgraded on login |
 | `eventDates.test.js` | 10 | Date parsing and upcoming-event logic across time zones |
 
 **Highlights**
@@ -385,7 +387,7 @@ Routing uses `HashRouter` (`/#/events`), so no rewrite rules are needed.
 
 These are honest notes for reviewers. Most of them need a real backend.
 
-- **Demo login.** Your own account lives in localStorage with the password in plain text, one per browser. The demo account (`demo@eventverse.in`) is built in. Real auth needs a backend with hashed passwords and sessions.
+- **Front-end login.** Your account lives in localStorage, one per browser. The password itself is never saved, only a salted PBKDF2 hash; accounts from older versions are upgraded to a hash on their next login. Because the check runs in the browser, this protects the password but is not server-grade auth: a real deployment checks the hash on a backend and uses sessions. The demo account (`demo@eventverse.in`) is built in.
 - **Bookings and check-ins live in the browser.** A pass can only be checked in on the same browser that holds the booking.
 - **The QR signature is checked in the browser.** It catches mistakes and edited QR codes, but anyone who reads the source could forge one. A real system would sign passes on a server with a secret key.
 - **Camera scanning needs camera permission** and a secure page (`https://` or `localhost`). If permission is denied or there is no camera, the page says so and you type the pass ID instead.

@@ -10,6 +10,10 @@ vi.mock('../pages/lazyPages', async () => {
 })
 
 beforeEach(() => {
+  // The sample events have fixed dates, so every test runs on the same "today".
+  // Without this, tests start failing as soon as the earliest sample event is in the past.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-05T10:00:00'))
   localStorage.clear()
   document.body.className = ''
   clearWeatherCache()
