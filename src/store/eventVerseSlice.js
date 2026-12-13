@@ -20,6 +20,8 @@ const eventVerseSlice = createSlice({
     checkIns: readJSON(KEYS.checkIns, {}, isCheckInMap),
     // Selected seats are temporary and are intentionally not persisted.
     draft: null,
+    // Cloud mode only: eventId -> seats sold to anyone (from the database, not persisted here).
+    takenSeats: {},
   },
   reducers: {
     toggleWishlistItem(state, action) {
@@ -65,6 +67,19 @@ const eventVerseSlice = createSlice({
       Object.entries(checkIns).forEach(([id, at]) => { if (!state.checkIns[id]) state.checkIns[id] = at })
       wishlist.forEach((id) => { if (!state.wishlist.includes(id)) state.wishlist.push(id) })
     },
+    // Cloud mode: replace parts of the state with what the database returned.
+    hydrate(state, action) {
+      Object.assign(state, action.payload)
+    },
+    // Cloud mode: forget the signed-in user's private data when they log out.
+    clearPrivate(state) {
+      state.bookings = []
+      state.checkIns = {}
+      state.wishlist = []
+    },
+    undoCheckIn(state, action) {
+      delete state.checkIns[action.payload]
+    },
     deleteEvent(state, action) {
       state.myEvents = state.myEvents.filter((e) => e.id !== action.payload)
       state.wishlist = state.wishlist.filter((id) => id !== action.payload)
@@ -74,6 +89,6 @@ const eventVerseSlice = createSlice({
 
 export const {
   toggleWishlistItem, addBooking, updateBooking, cancelBooking, setDraft,
-  checkInBooking, createEvent, updateEvent, deleteEvent, seedDemo,
+  checkInBooking, createEvent, updateEvent, deleteEvent, seedDemo, hydrate, clearPrivate, undoCheckIn,
 } = eventVerseSlice.actions
 export default eventVerseSlice.reducer

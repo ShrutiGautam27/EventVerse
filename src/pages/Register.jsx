@@ -30,7 +30,7 @@ export default function Register() {
   const total = seats.length * event.price
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     const name = form.name.trim()
     const phone = form.phone.trim()
@@ -67,7 +67,14 @@ export default function Register() {
       bookedAt: new Date().toISOString(),
     }
     setSubmitted(true)
-    addBooking(booking)
+    const saved = await addBooking(booking)
+    if (!saved.ok) {
+      setSubmitted(false)
+      if (saved.reason !== 'SEAT_TAKEN') return // a toast already explained the problem
+      showToast('One of these seats was just booked by someone else. Please pick again.')
+      setDraft(null)
+      return navigate(`/events/${event.id}`)
+    }
     setDraft(null)
     navigate(`/ticket/${booking.id}`)
   }

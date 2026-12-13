@@ -18,15 +18,18 @@ const MAX_SEATS = 6
 function Details({ event }) {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { setDraft, bookings } = useStore()
+  const { setDraft, bookings, takenSeats } = useStore()
   const { showToast } = useToast()
   const [seats, setSeats] = useState([])
 
   const total = seats.length * event.price
   // Seats already on someone's pass for this event can't be booked again.
   const soldSeats = useMemo(
-    () => new Set(bookings.filter((b) => String(b.eventId) === String(event.id)).flatMap((b) => b.seats)),
-    [bookings, event.id],
+    () => new Set([
+      ...bookings.filter((b) => String(b.eventId) === String(event.id)).flatMap((b) => b.seats),
+      ...(takenSeats?.[String(event.id)] || []), // cloud mode: seats sold to anyone
+    ]),
+    [bookings, takenSeats, event.id],
   )
 
   // Remember this event for the "Recently viewed" row on the dashboard
