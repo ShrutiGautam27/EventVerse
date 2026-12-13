@@ -7,7 +7,6 @@ import { useStore } from '../context/StoreContext'
 import { DEMO_ACCOUNT, buildDemoData } from '../utils/demo'
 import { events as demoEvents } from '../data/events'
 import { getUpcomingEvents } from '../utils/eventDates'
-import { cloudEnabled } from '../services/cloud'
 
 export default function Auth() {
   const navigate = useNavigate()
@@ -29,7 +28,6 @@ export default function Auth() {
     const loggedIn = await login(email, loginForm.password)
     setBusy(false)
     if (!loggedIn) return showToast('Invalid login details.')
-    if (loggedIn.needsConfirmation) return showToast('Please confirm your e-mail first: open the link we sent you, then log in.')
     if (loggedIn.email === DEMO_ACCOUNT.email) return enterDemo()
     showToast(`Welcome back, ${displayName(loggedIn)}!`)
     navigate('/')
@@ -51,13 +49,8 @@ export default function Auth() {
     if (password !== confirm) return showToast('Passwords do not match.')
     if (password.length < 6) return showToast('Password must contain at least 6 characters.')
     setBusy(true)
-    const result = await signup({ name: name.trim(), email: email.trim(), password })
+    await signup({ name: name.trim(), email: email.trim(), password })
     setBusy(false)
-    if (result.error) return showToast(result.error)
-    if (result.needsConfirmation) {
-      setMode('login')
-      return showToast('Account created! Check your e-mail and click the link, then log in.')
-    }
     showToast('Account created successfully!')
     navigate('/')
   }
@@ -152,11 +145,7 @@ export default function Auth() {
             </div>
           )}
 
-          <p className="demo-note">
-            {cloudEnabled
-              ? 'Your account and passes are saved securely in the EventVerse database.'
-              : 'Demo mode: account details are stored in your browser.'}
-          </p>
+          <p className="demo-note">Demo mode: account details are stored in your browser.</p>
         </div>
       </div>
     </section>

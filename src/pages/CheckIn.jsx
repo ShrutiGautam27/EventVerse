@@ -36,9 +36,7 @@ async function createDetector() {
 
 /** Venue check-in: scan the pass QR with the camera (where the browser supports it) or type the pass ID. */
 export default function CheckIn() {
-  const { bookings, checkIns, checkIn, refresh } = useStore()
-  // Cloud mode: get passes booked since the page was opened.
-  useEffect(() => { refresh?.() }, [refresh])
+  const { bookings, checkIns, checkIn } = useStore()
   const [code, setCode] = useState('')
   const [gate, setGate] = useState('') // '' = any event, otherwise only passes for this event get in
   const [result, setResult] = useState(null)

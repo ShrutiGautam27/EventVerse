@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
@@ -12,9 +12,7 @@ import { CATEGORIES, EMPTY_FORM, ZONES, buildAnalytics, buildGuestList, eventToF
 export default function Organizer() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { myEvents, createEvent, updateEvent, deleteEvent, bookings, checkIns, refresh } = useStore()
-  // Cloud mode: get the latest bookings and check-ins for your events.
-  useEffect(() => { refresh?.() }, [refresh])
+  const { myEvents, createEvent, updateEvent, deleteEvent, bookings, checkIns } = useStore()
   const { showToast } = useToast()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})

@@ -237,7 +237,7 @@ describe('seat selection, booking and ticket', () => {
     await user.click(screen.getByRole('checkbox'))
     await user.click(screen.getByRole('button', { name: /Confirm Registration/ }))
 
-    expect(await screen.findByText("You're going!")).toBeTruthy()
+    expect(screen.getByText("You're going!")).toBeTruthy()
     const stored = JSON.parse(localStorage.getItem('eventverseBookings'))
     expect(stored).toHaveLength(1)
     expect(stored[0]).toMatchObject({ eventId: 1, seats: [1, 2], total: 998, attendee: 'Asha Verma' })
