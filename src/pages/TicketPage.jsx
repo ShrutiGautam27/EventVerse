@@ -6,7 +6,7 @@ import NotFound from './NotFound'
 export default function TicketPage() {
   const { bookingId } = useParams()
   const navigate = useNavigate()
-  const { bookings } = useStore()
+  const { bookings, checkIns } = useStore()
   const booking = bookings.find((b) => b.id === bookingId)
   if (!booking) return <NotFound />
 
@@ -22,7 +22,7 @@ export default function TicketPage() {
           <p>Your EventVerse digital pass is ready.</p>
         </div>
 
-        <Ticket booking={booking} />
+        <Ticket booking={booking} checkedInAt={checkIns[booking.id]} />
 
         <div className="ticket-actions">
           <button className="primary-btn" onClick={() => window.print()}>

@@ -67,19 +67,21 @@ export async function getLocationForecast(locationName) {
       return { status: 'error', message: 'Unable to load weather information.' }
     }
   })()
-  forecastCache.set(key, { createdAt: Date.now(), promise })
+  const entry = { createdAt: Date.now(), promise }
+  forecastCache.set(key, entry)
   const result = await promise
-  if (result.status === 'error') forecastCache.delete(key)
+  // Only evict our own entry: a newer request (or cache reset) may have replaced it while we were waiting.
+  if (result.status === 'error' && forecastCache.get(key) === entry) forecastCache.delete(key)
   return result
 }
 
 export async function getWeatherForDate(locationName, date) {
   const target = typeof date === 'string' ? date : localDateString(date)
-  if (target < localDateString()) return { status: 'unavailable', message: 'Past-date forecast is not available.' }
+  if (target < localDateString()) return { status: 'unavailable', message: 'Forecast is not available for past events.' }
   const forecast = await getLocationForecast(locationName)
   if (forecast.status !== 'ready') return forecast
   const day = forecast.days.find((item) => item.date === target)
-  if (!day) return { status: 'unavailable', message: 'Forecast not available yet.' }
+  if (!day) return { status: 'unavailable', message: 'Forecast will be available closer to the event.' }
   return { status: 'ready', ...day }
 }
 
@@ -87,7 +89,7 @@ export function getEventWeather(event) {
   const key = `${event.id}:${event.date}:${event.zone}`
   if (!eventCache.has(key)) {
     const promise = getWeatherForDate(event.zone, event.date).then((result) => {
-      if (result.status === 'error') eventCache.delete(key)
+      if (result.status === 'error' && eventCache.get(key) === promise) eventCache.delete(key)
       return result
     })
     eventCache.set(key, promise)

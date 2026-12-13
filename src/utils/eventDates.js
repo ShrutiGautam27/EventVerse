@@ -19,6 +19,10 @@ function parseDateTime(date, time) {
   return new Date(`${normalizedDate}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+05:30`)
 }
 
+export function getEventStart(event) {
+  return parseDateTime(event.date || event.startDate, event.time)
+}
+
 export function getEventEnd(event) {
   if (event.endDate) return parseDateTime(event.endDate, event.endTime || '11:59 PM')
   // Existing demo records only have a date and start time; keep them active through that local calendar day.

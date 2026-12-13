@@ -26,7 +26,6 @@ export default function Calendar() {
 
   useEffect(() => {
     let cancelled = false
-    setForecast({ status: 'loading' })
     getLocationForecast(location).then((result) => {
       if (!cancelled) setForecast(result)
     })
@@ -49,6 +48,7 @@ export default function Calendar() {
 
   const retryWeather = () => {
     clearWeatherCache()
+    setForecast({ status: 'loading' })
     setRetry((value) => value + 1)
   }
 
@@ -62,7 +62,7 @@ export default function Calendar() {
         </div>
         <label className="calendar-location-control">
           <span>Weather location</span>
-          <select value={location} onChange={(e) => setLocation(e.target.value)} aria-label="Choose weather location">
+          <select value={location} onChange={(e) => { setForecast({ status: 'loading' }); setLocation(e.target.value) }} aria-label="Choose weather location">
             {LOCATIONS.map((place) => <option value={place} key={place}>{place === 'Tricity' ? 'Tricity (Chandigarh)' : place}</option>)}
           </select>
         </label>

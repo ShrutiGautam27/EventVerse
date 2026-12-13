@@ -1,9 +1,13 @@
-import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react'
+import { act, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { events } from '../data/events'
 import { useHeroSlider } from '../hooks/useHeroSlider'
 import { loginAs, mockWeather, renderApp, setToday } from './helpers'
+import { decodeQrSvg } from './qrDecode'
+import { store } from '../store/store'
+import { addBooking } from '../store/eventVerseSlice'
+import { isValidPassId, ticketPayload } from '../utils/ticketCode'
 
 const count = () => document.getElementById('resultsCount').textContent
 const cardTitles = () => [...document.querySelectorAll('#allEvents .event-card h3')].map((h) => h.textContent)
@@ -48,7 +52,7 @@ describe('discover: search + filters + sort', () => {
     expect(count()).toBe('22 events')
 
     await user.type(screen.getByPlaceholderText(/Search events/), 'music')
-    expect(count()).toBe('2 events')
+    await waitFor(() => expect(count()).toBe('2 events')) // search is debounced (300 ms)
     await user.selectOptions(screen.getByLabelText('Location'), 'Chandigarh')
     expect(count()).toBe('1 event')
     expect(cardTitles()).toEqual(['Neon Nights Festival'])
@@ -56,7 +60,7 @@ describe('discover: search + filters + sort', () => {
     await user.clear(screen.getByPlaceholderText(/Search events/))
     await user.selectOptions(screen.getByLabelText('Category'), 'Cultural')
     await user.selectOptions(screen.getByLabelText('Location'), 'Panchkula')
-    expect(cardTitles()).toEqual(['Punjab Heritage Utsav'])
+    await waitFor(() => expect(cardTitles()).toEqual(['Punjab Heritage Utsav']))
   })
 
   it('shows the empty state and sorts by price / rating', async () => {
@@ -68,7 +72,7 @@ describe('discover: search + filters + sort', () => {
     await user.selectOptions(screen.getByLabelText('Sort'), 'rating')
     expect(['Neon Nights Festival', 'FutureTech Hackathon', 'AI & Innovation Summit', 'Festival of Indian Traditions', 'FutureTech Summit']).toContain(cardTitles()[0])
     await user.type(screen.getByPlaceholderText(/Search events/), 'zzzz')
-    expect(screen.getByText('No events found')).toBeTruthy()
+    expect(await screen.findByText('No events found')).toBeTruthy()
     expect(count()).toBe('0 events')
   })
 
@@ -80,6 +84,7 @@ describe('discover: search + filters + sort', () => {
   })
 
   it('home category card navigates to the filtered list', async () => {
+    loginAs()
     mockWeather()
     const user = userEvent.setup()
     renderApp('/')
@@ -106,6 +111,7 @@ describe('wishlist, auth & protected pages', () => {
 
     renderApp('/dashboard')
     expect(document.getElementById('savedCount').textContent).toBe('1')
+    await user.click(screen.getByRole('tab', { name: /Wishlist/ }))
     expect(within(document.getElementById('wishlistEvents')).getByText('Neon Nights Festival')).toBeTruthy()
     await user.click(within(document.getElementById('wishlistEvents')).getByLabelText('Save event'))
     expect(screen.getByText(/wishlist is empty/)).toBeTruthy()
@@ -231,8 +237,13 @@ describe('seat selection, booking and ticket', () => {
     const stored = JSON.parse(localStorage.getItem('eventverseBookings'))
     expect(stored).toHaveLength(1)
     expect(stored[0]).toMatchObject({ eventId: 1, seats: [1, 2], total: 998, attendee: 'Asha Verma' })
-    expect(stored[0].id).toMatch(/^EV-\d{7}$/)
-    expect(document.querySelectorAll('.qr span')).toHaveLength(100)
+    // Real pass ID: random, with a valid check character, owned by the logged-in user
+    expect(stored[0].id).toMatch(/^EV-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]$/)
+    expect(isValidPassId(stored[0].id)).toBe(true)
+    expect(stored[0].ownerEmail).toBe('test@example.com')
+    // The pass QR is real: decoding it gives back this booking's signed payload
+    expect(decodeQrSvg(document.querySelector('.qr svg'))).toBe(ticketPayload(stored[0]))
+    expect(ticketPayload(stored[0])).toContain(`|${stored[0].id}|1|1.2|`)
     expect(document.getElementById('ticketPage')).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: /Print Pass/ }))
@@ -245,10 +256,8 @@ describe('seat selection, booking and ticket', () => {
 
   it('escapes HTML typed into the booking form', async () => {
     loginAs()
-    localStorage.setItem(
-      'eventverseBookings',
-      JSON.stringify([{ id: 'EV-1234567', eventId: 1, eventTitle: 'T', date: 'd', time: 't', venue: 'v', seats: [1], attendee: '<img src=x onerror=alert(1)>' }])
-    )
+    // The Redux store reads localStorage once at start-up, so add the booking to the store directly.
+    store.dispatch(addBooking({ id: 'EV-1234567', eventId: 1, eventTitle: 'T', date: 'd', time: 't', venue: 'v', seats: [1], attendee: '<img src=x onerror=alert(1)>' }))
     renderApp('/ticket/EV-1234567')
     expect(document.querySelector('#ticket img')).toBeNull()
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy()
@@ -257,25 +266,26 @@ describe('seat selection, booking and ticket', () => {
 
 describe('calendar', () => {
   it('marks event dates and lists events for a clicked day', async () => {
-    setToday('2026-10-10T10:00:00')
+    setToday('2027-01-10T10:00:00')
     const user = userEvent.setup()
     renderApp('/calendar')
-    expect(document.getElementById('calendarMonthTitle').textContent).toBe('October 2026')
+    expect(document.getElementById('calendarMonthTitle').textContent).toBe('January 2027')
     const marked = [...document.querySelectorAll('.calendar-day.has-events')].map((b) => b.dataset.date)
-    const expected = events.filter((e) => e.date.startsWith('2026-10')).map((e) => e.date)
+    // Only events that have not finished yet are marked on the calendar.
+    const expected = events.filter((e) => e.date.startsWith('2027-01') && e.date >= '2027-01-10').map((e) => e.date)
     expect(marked.sort()).toEqual([...new Set(expected)].sort())
 
-    const day = document.querySelector('[data-date="2026-10-10"]')
+    const day = document.querySelector('[data-date="2027-01-10"]')
     expect(day.textContent).toContain('2 events')
     await user.click(day)
     expect(screen.getByText('Indie Beats Live')).toBeTruthy()
     expect(screen.getByText('Tricity Gaming Arena')).toBeTruthy()
 
     await user.click(screen.getByLabelText('Next month'))
-    expect(document.getElementById('calendarMonthTitle').textContent).toBe('November 2026')
+    expect(document.getElementById('calendarMonthTitle').textContent).toBe('February 2027')
     await user.click(screen.getByRole('button', { name: 'Today' }))
-    expect(document.getElementById('calendarMonthTitle').textContent).toBe('October 2026')
-    await user.click(document.querySelector('[data-date="2026-10-11"]'))
+    expect(document.getElementById('calendarMonthTitle').textContent).toBe('January 2027')
+    await user.click(document.querySelector('[data-date="2027-01-11"]'))
     expect(screen.getByText('No events on this date')).toBeTruthy()
   })
 
@@ -288,31 +298,44 @@ describe('calendar', () => {
   })
 
   it('opens an event from the calendar list', async () => {
-    setToday('2026-09-01T10:00:00')
+    setToday('2026-12-01T10:00:00')
     const user = userEvent.setup()
     renderApp('/calendar')
-    await user.click(document.querySelector('[data-date="2026-09-12"]'))
+    await user.click(document.querySelector('[data-date="2026-12-12"]'))
     await user.click(screen.getByText('Neon Nights Festival'))
     expect(screen.getByText('Select your seats')).toBeTruthy()
   })
 })
 
 describe('weather', () => {
-  it('fetches once per event, shows forecasts, and past/far-future messages', async () => {
-    setToday('2026-10-20T10:00:00')
-    const fetchMock = mockWeather()
+  it('fetches one forecast per location, shows forecasts, and a far-future message', async () => {
+    setToday('2026-12-10T10:00:00')
+    const fetchMock = mockWeather(async () => ({
+      ok: true,
+      json: async () => ({
+        daily: { time: ['2026-12-12', '2026-12-16'], weather_code: [1, 1], temperature_2m_max: [31.5, 30], temperature_2m_min: [22.1, 20], precipitation_probability_max: [20, 10] },
+      }),
+    }))
     renderApp('/events')
     await waitFor(() => expect(screen.queryAllByText(/Checking weather/).length).toBe(0))
-    const urls = fetchMock.mock.calls.map((c) => c[0])
-    expect(new Set(urls).size).toBe(urls.length)
-    expect(urls.every((u) => u.includes('api.open-meteo.com') && u.includes('start_date='))).toBe(true)
+    const urls = fetchMock.mock.calls.map((c) => String(c[0])).filter((u) => u.includes('api.open-meteo.com'))
+    expect(urls.length).toBeGreaterThan(0)
+    expect(new Set(urls).size).toBe(urls.length) // cached: never the same request twice
+    expect(urls.every((u) => u.includes('forecast_days=16'))).toBe(true)
     expect(screen.getAllByText(/31.5°C \/ 22.1°C/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Forecast is not available for past events/).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/will be available closer to the event/).length).toBeGreaterThan(0)
   })
 
+  it('says past events have no forecast', async () => {
+    setToday('2026-12-10T10:00:00')
+    mockWeather()
+    const { getWeatherForDate } = await import('../utils/weather')
+    await expect(getWeatherForDate('Chandigarh', '2026-12-01')).resolves.toMatchObject({ message: 'Forecast is not available for past events.' })
+  })
+
   it('does not stay on "Checking weather" for an event shown on both Home and Discover', async () => {
-    setToday('2026-09-10T10:00:00')
+    setToday('2026-12-10T10:00:00')
+    loginAs()
     mockWeather()
     const user = userEvent.setup()
     renderApp('/')
@@ -321,7 +344,7 @@ describe('weather', () => {
   })
 
   it('shows an error state when the API fails', async () => {
-    setToday('2026-10-20T10:00:00')
+    setToday('2027-01-20T10:00:00')
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mockWeather(async () => ({ ok: false }))
     renderApp('/events/8')
@@ -365,6 +388,7 @@ describe('Eve chatbot', () => {
   })
 
   it('opens from the hero and footer', async () => {
+    loginAs()
     mockWeather()
     const user = userEvent.setup()
     renderApp('/')
@@ -416,5 +440,55 @@ describe('theme, menu, hero slider', () => {
     expect(result.current.index).toBe(0)
     unmount()
     expect(vi.getTimerCount()).toBe(0)
+  })
+})
+
+describe('upgrades: pagination, booking cancel, lazy pages', () => {
+  it('pages through Discover 9 events at a time and resets on a new filter', async () => {
+    mockWeather()
+    const user = userEvent.setup()
+    renderApp('/events')
+    expect(cardTitles()).toHaveLength(9)
+    expect(screen.getByText('Showing 1–9 of 22')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: '3' }))
+    expect(cardTitles()).toHaveLength(4)
+    expect(screen.getByText('Showing 19–22 of 22')).toBeTruthy()
+    await user.selectOptions(screen.getByLabelText('Sort'), 'title')
+    expect(screen.getByText('Showing 1–9 of 22')).toBeTruthy()
+    expect(cardTitles()).toEqual([...cardTitles()].sort((a, b) => a.localeCompare(b)))
+  })
+
+  it('cancels a booking from the dashboard after confirming in the modal', async () => {
+    loginAs()
+    store.dispatch(addBooking({ id: 'EV-7654321', eventId: 2, eventTitle: 'Indie Beats Live', date: 'd', time: 't', venue: 'v', seats: [4, 5], attendee: 'A' }))
+    const user = userEvent.setup()
+    renderApp('/dashboard')
+    const card = screen.getByText('Indie Beats Live').closest('.pass-card')
+    await user.click(within(card).getByRole('button', { name: 'Cancel' }))
+    const dialog = screen.getByRole('dialog', { name: 'Cancel this booking?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Keep pass' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByText('Indie Beats Live')).toBeTruthy()
+
+    await user.click(within(card).getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel' }))
+    expect(screen.queryByText('Indie Beats Live', { selector: '.pass-card h3' })).toBeNull()
+    expect(JSON.parse(localStorage.getItem('eventverseBookings')).some((b) => b.id === 'EV-7654321')).toBe(false)
+  })
+
+  it('shows field errors on the booking form', async () => {
+    loginAs()
+    const user = userEvent.setup()
+    renderApp('/events/1')
+    await user.click(document.querySelector('.seat:not(.reserved)'))
+    await user.click(screen.getByRole('button', { name: /Continue/ }))
+    const form = document.getElementById('registrationForm')
+    form.noValidate = true // let our own validation run instead of the browser's
+    await user.type(screen.getByLabelText('Full Name'), 'A')
+    await user.type(screen.getByLabelText('Phone Number'), '123')
+    await user.click(screen.getByRole('button', { name: /Confirm Registration/ }))
+    expect(screen.getByText('Please enter your full name.')).toBeTruthy()
+    expect(screen.getByText('Phone number must be exactly 10 digits.')).toBeTruthy()
+    expect(screen.getByLabelText('Phone Number').getAttribute('aria-invalid')).toBe('true')
   })
 })

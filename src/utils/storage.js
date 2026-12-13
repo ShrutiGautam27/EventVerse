@@ -33,4 +33,7 @@ export const KEYS = {
   wishlist: 'eventverseWishlist',
   bookings: 'eventverseBookings',
   theme: 'eventverseTheme',
+  recent: 'eventverseRecent',
+  myEvents: 'eventverseMyEvents',
+  checkIns: 'eventverseCheckIns',
 }

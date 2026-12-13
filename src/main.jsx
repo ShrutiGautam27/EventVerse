@@ -5,6 +5,7 @@ import { Provider } from 'react-redux'
 import { store } from './store/store'
 import App from './App'
 import './style.css'
+import './additions.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

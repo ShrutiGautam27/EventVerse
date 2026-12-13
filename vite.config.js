@@ -39,6 +39,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.js'],
+      // Full user-flow tests (organizer CRUD, booking) can pass 5s when all files run in parallel.
+      testTimeout: 15000,
     },
   }
 })

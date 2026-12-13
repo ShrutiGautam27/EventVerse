@@ -168,7 +168,8 @@ export default function Home() {
             </button>
           </div>
 
-          {warning && <p className="event-feed-note" role="status">{warning}</p>}
+          {/* Setup hint for developers only; visitors just see the events. */}
+          {warning && import.meta.env.DEV && <p className="event-feed-note" role="status">{warning}</p>}
           <div className="events-grid" id="featuredEvents">
             {trending.map((event) => (
               <div className="event-card-wrap" key={event.id}><span className="event-timing-label">{eventTimingLabel(event)}</span><EventCard event={event} /></div>

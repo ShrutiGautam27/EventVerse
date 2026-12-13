@@ -1,22 +1,30 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { events } from '../data/events'
+import { events as demoEvents } from '../data/events'
+import { useEventFeed } from '../services/eventFeed'
 import { useStore } from '../context/StoreContext'
 import { useToast } from '../context/ToastContext'
 import NotFound from './NotFound'
+import FormField from '../components/FormField'
+import { useAuth } from '../context/AuthContext'
+import { generatePassId } from '../utils/ticketCode'
 
 export default function Register() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { draft, setDraft, addBooking } = useStore()
+  const { draft, setDraft, addBooking, bookings } = useStore()
+  const { user } = useAuth()
   const { showToast } = useToast()
   const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', terms: false })
-  const submitted = useRef(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [errors, setErrors] = useState({})
 
-  const event = events.find((e) => String(e.id) === id)
+  // Live + organizer events come from the feed; the demo list is a fallback while it loads.
+  const { events } = useEventFeed()
+  const event = events.find((e) => String(e.id) === id) || demoEvents.find((e) => String(e.id) === id)
   if (!event) return <NotFound />
   // No seat selection (e.g. page refreshed) -> back to the event's seat page
-  if (!submitted.current && (!draft || draft.eventId !== event.id)) return <Navigate to={`/events/${event.id}`} replace />
+  if (!submitted && (!draft || draft.eventId !== event.id)) return <Navigate to={`/events/${event.id}`} replace />
 
   const seats = draft ? draft.seats : []
   const total = seats.length * event.price
@@ -26,10 +34,24 @@ export default function Register() {
     e.preventDefault()
     const name = form.name.trim()
     const phone = form.phone.trim()
-    if (name.length < 2 || phone.length !== 10) return showToast('Please enter valid details.')
+    const nextErrors = {}
+    if (name.length < 2) nextErrors.name = 'Please enter your full name.'
+    if (!/^\d{10}$/.test(phone)) nextErrors.phone = 'Phone number must be exactly 10 digits.'
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length) return showToast('Please enter valid details.')
+
+    // Someone may have booked the same seats since they were picked (another tab, the demo data…)
+    const sold = new Set(bookings.filter((b) => String(b.eventId) === String(event.id)).flatMap((b) => b.seats))
+    const clash = seats.filter((s) => sold.has(s))
+    if (clash.length) {
+      showToast(`Seat ${clash.join(', ')} was just booked. Please pick again.`)
+      setDraft(null)
+      return navigate(`/events/${event.id}`)
+    }
 
     const booking = {
-      id: 'EV-' + Date.now().toString().slice(-7),
+      // Random, unique and with a check character, e.g. EV-7K3M-9QX2-T (see utils/ticketCode.js)
+      id: generatePassId(bookings.map((b) => b.id)),
       eventId: event.id,
       eventTitle: event.title,
       date: event.displayDate,
@@ -41,8 +63,10 @@ export default function Register() {
       phone,
       city: form.city.trim(),
       total,
+      ownerEmail: user?.email || '',
+      bookedAt: new Date().toISOString(),
     }
-    submitted.current = true
+    setSubmitted(true)
     addBooking(booking)
     setDraft(null)
     navigate(`/ticket/${booking.id}`)
@@ -74,22 +98,23 @@ export default function Register() {
           <h2>Attendee details</h2>
 
           <div className="form-grid">
-            <div className="form-group">
-              <label htmlFor="regName">Full Name</label>
-              <input type="text" id="regName" required placeholder="Enter your name" value={form.name} onChange={set('name')} />
-            </div>
-            <div className="form-group">
-              <label htmlFor="regEmail">Email Address</label>
-              <input type="email" id="regEmail" required placeholder="you@example.com" value={form.email} onChange={set('email')} />
-            </div>
-            <div className="form-group">
-              <label htmlFor="regPhone">Phone Number</label>
-              <input type="tel" id="regPhone" pattern="[0-9]{10}" required placeholder="10 digit number" value={form.phone} onChange={set('phone')} />
-            </div>
-            <div className="form-group">
-              <label htmlFor="regCity">City</label>
-              <input type="text" id="regCity" required placeholder="Your city" value={form.city} onChange={set('city')} />
-            </div>
+            <FormField
+              className="form-group" id="regName" label="Full Name" type="text" required autoComplete="name"
+              placeholder="Enter your name" value={form.name} onChange={set('name')} error={errors.name}
+            />
+            <FormField
+              className="form-group" id="regEmail" label="Email Address" type="email" required autoComplete="email"
+              placeholder="you@example.com" value={form.email} onChange={set('email')}
+            />
+            <FormField
+              className="form-group" id="regPhone" label="Phone Number" type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength={10}
+              required autoComplete="tel-national" placeholder="10 digit number" value={form.phone} onChange={set('phone')}
+              error={errors.phone} hint="We'll only use this for event updates."
+            />
+            <FormField
+              className="form-group" id="regCity" label="City" type="text" required autoComplete="address-level2"
+              placeholder="Your city" value={form.city} onChange={set('city')}
+            />
           </div>
 
           <label className="checkbox-row">

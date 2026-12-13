@@ -1,9 +1,15 @@
+import { memo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
 import { priceLabel } from '../utils/format'
 import WeatherBadge from './WeatherBadge'
 
-export default function EventCard({ event }) {
+// memo: typing in Discover's search re-renders the page, but cards whose event did not change are skipped.
+// Cards are ~380px wide, so ask Unsplash for a 640px image instead of the 1000px original.
+const cardImage = (url = '') => (url.includes('images.unsplash.com') ? url.replace(/([?&])w=\d+/, '$1w=640') : url)
+
+// priority: the first row of cards is the page's largest paint, so load it eagerly.
+function EventCard({ event, priority = false }) {
   const navigate = useNavigate()
   const { wishlist, toggleWishlist } = useStore()
   const isSaved = wishlist.includes(event.id)
@@ -11,7 +17,13 @@ export default function EventCard({ event }) {
   return (
     <article className="event-card">
       <div className="event-card-image">
-        <img src={event.image} alt={event.title} />
+        <img
+          src={cardImage(event.image)}
+          alt={event.title}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
+        />
         <span className="event-card-category">{event.category}</span>
         <button
           className={`wishlist-btn ${isSaved ? 'active' : ''}`}
@@ -37,7 +49,7 @@ export default function EventCard({ event }) {
           </span>
           <WeatherBadge event={event} />
           <span>
-            <i className="fa-solid fa-star"></i> {event.rating} rating
+            <i className="fa-solid fa-star" aria-hidden="true"></i> {event.rating != null ? `${event.rating} rating` : 'New event'}
           </span>
         </div>
 
@@ -54,3 +66,5 @@ export default function EventCard({ event }) {
     </article>
   )
 }
+
+export default memo(EventCard)

@@ -1,5 +1,8 @@
-// Digital pass. The "QR" is decorative (100 empty cells) exactly like the original – it is NOT scannable.
-export default function Ticket({ booking }) {
+import QRCode from './QRCode'
+import { ticketPayload } from '../utils/ticketCode'
+
+// Digital pass. The QR encodes the pass ID, event, seats and a signature; /checkin verifies all of them.
+export default function Ticket({ booking, checkedInAt }) {
   return (
     <div className="ticket" id="ticket">
       <div className="ticket-top">
@@ -44,12 +47,16 @@ export default function Ticket({ booking }) {
               <span>Pass ID</span>
               <strong>{booking.id}</strong>
             </div>
+            {checkedInAt && (
+              <div className="ev-checked-in">
+                <span>Status</span>
+                <strong>✔ Checked in</strong>
+              </div>
+            )}
           </div>
         </div>
         <div className="qr">
-          {Array.from({ length: 100 }, (_, i) => (
-            <span key={i}></span>
-          ))}
+          <QRCode value={ticketPayload(booking)} size={100} label={`Ticket QR code for pass ${booking.id}`} />
         </div>
       </div>
     </div>

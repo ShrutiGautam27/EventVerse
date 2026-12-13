@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSelector } from 'react-redux'
 import { events as demoEvents } from '../data/events'
 import { getUpcomingEvents } from '../utils/eventDates'
 
@@ -50,7 +51,7 @@ export async function fetchRemoteEvents() {
       const combined = dedupeEvents([...demoEvents.map(normalizeEvent).filter(Boolean), ...remote])
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), events: remote })) } catch { /* storage optional */ }
       return { events: getUpcomingEvents(combined), source: payload.source || 'configured provider', updatedAt: new Date().toISOString(), warning: null }
-    } catch (error) {
+    } catch {
       let cached = []
       try {
         const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null')
@@ -82,6 +83,13 @@ export function useEventFeed() {
     document.addEventListener('visibilitychange', onFocus)
     return () => { active = false; window.clearInterval(timer); window.clearInterval(filterTimer); document.removeEventListener('visibilitychange', onFocus) }
   }, [])
-  return state
+
+  // Events created in Organizer mode are shown everywhere next to demo/live events.
+  const myEvents = useSelector((s) => s.eventVerse.myEvents)
+  const events = useMemo(
+    () => (myEvents.length ? getUpcomingEvents([...myEvents, ...state.events]) : state.events),
+    [myEvents, state.events],
+  )
+  return events === state.events ? state : { ...state, events }
 }
 

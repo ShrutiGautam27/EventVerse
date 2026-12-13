@@ -6,17 +6,21 @@ export const store = configureStore({
   reducer: { eventVerse: eventVerseReducer },
 })
 
-// Keep the existing EventVerse localStorage keys for backwards compatibility.
-let previousWishlist = store.getState().eventVerse.wishlist
-let previousBookings = store.getState().eventVerse.bookings
+// Save each persisted part of the state to its own localStorage key when it changes.
+// (Keys are the original EventVerse ones, so older saved data keeps working.)
+const PERSISTED = [
+  ['wishlist', KEYS.wishlist],
+  ['bookings', KEYS.bookings],
+  ['myEvents', KEYS.myEvents],
+  ['checkIns', KEYS.checkIns],
+]
+const previous = Object.fromEntries(PERSISTED.map(([field]) => [field, store.getState().eventVerse[field]]))
 store.subscribe(() => {
-  const { wishlist, bookings } = store.getState().eventVerse
-  if (wishlist !== previousWishlist) {
-    writeJSON(KEYS.wishlist, wishlist)
-    previousWishlist = wishlist
-  }
-  if (bookings !== previousBookings) {
-    writeJSON(KEYS.bookings, bookings)
-    previousBookings = bookings
-  }
+  const state = store.getState().eventVerse
+  PERSISTED.forEach(([field, key]) => {
+    if (state[field] !== previous[field]) {
+      writeJSON(key, state[field])
+      previous[field] = state[field]
+    }
+  })
 })

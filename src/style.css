@@ -182,7 +182,7 @@ a {
 .logo > span:last-child > span,
 .logo > span:last-child span {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -237,7 +237,7 @@ a {
 
 .nav-links a:hover {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -355,7 +355,7 @@ a {
 
     background: var(--surface-2);
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -482,7 +482,7 @@ a {
     background:
         rgba(108,76,255,0.08);
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.75rem;
 
@@ -642,9 +642,9 @@ a {
 
     transform: translateY(-2px);
 
-    border-color: var(--primary);
+    border-color: var(--primary-text, var(--primary));
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -667,7 +667,7 @@ a {
 
     background: transparent;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-weight: 700;
 
@@ -821,7 +821,7 @@ a {
 
 .event-category {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.72rem;
 
@@ -910,7 +910,7 @@ a {
     background:
         rgba(108,76,255,0.1);
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -1033,7 +1033,7 @@ a {
 
     display: block;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.72rem;
 
@@ -1392,7 +1392,7 @@ a {
 
 .event-date {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.72rem;
 
@@ -1457,7 +1457,7 @@ a {
 
 .event-meta i {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     width: 15px;
 }
@@ -1501,7 +1501,7 @@ a {
     background:
         rgba(108,76,255,0.09);
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     border-radius: 9px;
 
@@ -1973,7 +1973,7 @@ a {
 .search-box input:focus,
 .filters select:focus {
 
-    border-color: var(--primary);
+    border-color: var(--primary-text, var(--primary));
 
     box-shadow:
         0 0 0 3px
@@ -2068,7 +2068,7 @@ a {
 
 .details-category {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.75rem;
 
@@ -2132,7 +2132,7 @@ a {
 
 .detail-meta-card i {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     margin-bottom: 7px;
 }
@@ -2205,7 +2205,7 @@ a {
 
     place-items: center;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.72rem;
 
@@ -2247,9 +2247,9 @@ a {
 
 .seat:hover:not(.reserved) {
 
-    border-color: var(--primary);
+    border-color: var(--primary-text, var(--primary));
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -2259,7 +2259,7 @@ a {
 
     color: white;
 
-    border-color: var(--primary);
+    border-color: var(--primary-text, var(--primary));
 }
 
 
@@ -2462,7 +2462,7 @@ a {
 
 .form-group input:focus {
 
-    border-color: var(--primary);
+    border-color: var(--primary-text, var(--primary));
 
     box-shadow:
         0 0 0 3px
@@ -2993,7 +2993,7 @@ a {
 
     border-radius: 12px;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     background:
         rgba(108,76,255,0.1);
@@ -3530,7 +3530,7 @@ a {
 
     width: 12px;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
 }
 
@@ -3652,7 +3652,7 @@ a {
 
     font-weight: 700;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     line-height: 1;
 }
@@ -4278,7 +4278,7 @@ select:focus-visible {
 
     letter-spacing: 2px;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     margin-bottom: 18px;
 }
@@ -4304,7 +4304,7 @@ select:focus-visible {
 
 .about-hero h1 span {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -4420,7 +4420,7 @@ select:focus-visible {
 
 .about-stat-card i {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 1.3rem;
 
@@ -4565,7 +4565,7 @@ select:focus-visible {
     background:
         rgba(108, 76, 255, 0.12);
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     margin-bottom: 22px;
 
@@ -4634,7 +4634,7 @@ select:focus-visible {
 
 .step-number {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 0.7rem;
 
@@ -4728,7 +4728,7 @@ select:focus-visible {
 
     font-size: 1.5rem;
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 }
 
 
@@ -4853,7 +4853,7 @@ select:focus-visible {
 
     background: var(--primary);
 
-    border-color: var(--primary);
+    border-color: var(--primary-text, var(--primary));
 
     color: white;
 
@@ -4914,7 +4914,7 @@ select:focus-visible {
 
 .location-center i {
 
-    color: var(--primary);
+    color: var(--primary-text, var(--primary));
 
     font-size: 1.5rem;
 
@@ -6101,7 +6101,7 @@ select:focus-visible {
 #homePage .hero-badge {
   display: inline-flex; align-items: center; gap: 9px;
   padding: 9px 14px; margin-bottom: 23px; border-radius: 999px;
-  color: var(--primary); background: rgba(108, 76, 255, .09);
+  color: var(--primary-text, var(--primary)); background: rgba(108, 76, 255, .09);
   border: 1px solid rgba(108, 76, 255, .16); font-size: .75rem;
   font-weight: 850; letter-spacing: .11em;
 }
@@ -6149,7 +6149,7 @@ select:focus-visible {
 #homePage .floating-two { right: -18px; top: 70px; }
 #homePage .section { width: min(calc(100% - 48px), 1320px); margin: 0 auto; padding: 26px 0 58px; }
 #homePage .section-heading { margin-bottom: 24px; align-items: end; }
-#homePage .eyebrow { font-size: .72rem; letter-spacing: .16em; font-weight: 900; color: var(--primary); }
+#homePage .eyebrow { font-size: .72rem; letter-spacing: .16em; font-weight: 900; color: var(--primary-text, var(--primary)); }
 #homePage .section-heading h2 { font-size: clamp(1.75rem, 2.8vw, 2.55rem); line-height: 1.15; letter-spacing: -.05em; margin-top: 7px; }
 #homePage .text-btn { font-weight: 800; border-radius: 12px; padding: 10px 13px; transition: background .2s ease; }
 #homePage .text-btn:hover { background: rgba(108,76,255,.09); }
