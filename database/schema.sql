@@ -71,31 +71,82 @@ CREATE INDEX idx_events_city_date ON events (city, event_date);
 CREATE INDEX idx_bookings_user    ON bookings (user_id);
 
 -- ---------------------------------------------------------------
--- 2. Sample data
+-- 2. Sample data: 10 users, 27 events, 12 bookings
+--    Events 1-22 are the demo events of the app; 23-27 are hosted by the demo account.
 -- ---------------------------------------------------------------
 
 INSERT INTO users (name, email, password_hash) VALUES
-  ('Demo Organizer', 'organizer@eventverse.in', 'pbkdf2$sample-hash-1'),
-  ('Aarav Mehta',    'aarav@example.com',       'pbkdf2$sample-hash-2'),
-  ('Simran Kaur',    'simran@example.com',      'pbkdf2$sample-hash-3');
+  ('EventVerse Team', 'team@eventverse.in',  'pbkdf2$sample-hash-01'),
+  ('Demo User',       'demo@eventverse.in',  'pbkdf2$sample-hash-02'),
+  ('Aarav Mehta',     'aarav@example.com',   'pbkdf2$sample-hash-03'),
+  ('Simran Kaur',     'simran@example.com',  'pbkdf2$sample-hash-04'),
+  ('Riya Sharma',     'riya@example.com',    'pbkdf2$sample-hash-05'),
+  ('Kabir Singh',     'kabir@example.com',   'pbkdf2$sample-hash-06'),
+  ('Ananya Gupta',    'ananya@example.com',  'pbkdf2$sample-hash-07'),
+  ('Rohan Verma',     'rohan@example.com',   'pbkdf2$sample-hash-08'),
+  ('Priya Nair',      'priya@example.com',   'pbkdf2$sample-hash-09'),
+  ('Arjun Bansal',    'arjun@example.com',   'pbkdf2$sample-hash-10');
 
 INSERT INTO events (organizer_id, title, category, city, venue, event_date, price, total_seats) VALUES
-  (1, 'EventVerse Demo Night',    'Music',      'Chandigarh', 'Sector 17 Plaza',      '2027-01-16 19:00:00', 499.00, 60),
-  (1, 'Tricity Startup Meetup',   'Business',   'Mohali',     'IT City Hub',          '2027-01-23 11:00:00',   0.00, 40),
-  (1, 'Sukhna Sunrise Run',       'Sports',     'Chandigarh', 'Sukhna Lake',          '2027-02-07 06:00:00', 299.00, 100),
-  (1, 'Panchkula Food Carnival',  'Food',       'Panchkula',  'Cactus Garden Grounds','2027-02-14 17:00:00', 149.00, 80);
+  (1, 'Neon Nights Festival',          'Music',      'Chandigarh', 'City Open Air Arena',            '2026-12-12 18:30:00', 499.00, 48),
+  (1, 'Indie Beats Live',              'Music',      'Tricity',    'Riverside Amphitheatre',         '2027-01-10 19:00:00', 299.00, 48),
+  (1, 'Comedy Under The Stars',        'Comedy',     'Chandigarh', 'Sector 17 Plaza',                '2026-12-16 20:00:00', 399.00, 48),
+  (1, 'Laugh Riot Night',              'Comedy',     'Panchkula',  'Town Hall Panchkula',            '2027-01-14 19:30:00', 349.00, 48),
+  (1, 'Tricity Sports Carnival',       'Sports',     'Mohali',     'Mohali Sports Complex',          '2026-12-20 09:00:00', 199.00, 48),
+  (1, 'Chandigarh Football Cup',       'Sports',     'Chandigarh', 'Sector 42 Sports Stadium',       '2027-01-18 16:00:00', 249.00, 48),
+  (1, 'Chandigarh Food Festival',      'Food',       'Chandigarh', 'Sector 35 Grounds',              '2026-12-24 17:00:00', 299.00, 48),
+  (1, 'Street Food Fiesta',            'Food',       'Mohali',     'Phase 8 Food Street',            '2027-01-22 16:30:00', 199.00, 48),
+  (1, 'FutureTech Hackathon',          'Technology', 'Panchkula',  'IT Park Panchkula',              '2026-12-28 09:00:00', 299.00, 48),
+  (1, 'AI & Innovation Summit',        'Technology', 'Tricity',    'Chitkara Innovation Campus',     '2027-01-26 10:00:00',   0.00, 48),
+  (1, 'Tricity Campus Connect',        'College',    'Tricity',    'Panjab University Campus',       '2027-01-02 10:00:00',   0.00, 48),
+  (1, 'College Fest Carnival',         'College',    'Panchkula',  'Government College Panchkula',   '2027-02-01 11:00:00', 149.00, 48),
+  (1, 'Creative Design Workshop',      'Workshops',  'Mohali',     'Mohali Innovation Hub',          '2027-01-06 11:00:00', 349.00, 48),
+  (1, 'Public Speaking Masterclass',   'Workshops',  'Chandigarh', 'Chandigarh Learning Centre',     '2027-02-06 14:00:00', 199.00, 48),
+  (1, 'Tricity Gaming Arena',          'Gaming',     'Panchkula',  'Panchkula Indoor Arena',         '2027-01-10 12:00:00', 599.00, 48),
+  (1, 'Campus Esports Championship',   'Gaming',     'Mohali',     'Mohali Esports Centre',          '2027-02-12 13:00:00', 399.00, 48),
+  (1, 'Punjab Heritage Utsav',         'Cultural',   'Panchkula',  'Heritage Ground',                '2026-12-18 17:30:00', 249.00, 48),
+  (1, 'Tricity Folk & Arts Festival',  'Cultural',   'Tricity',    'Open Hand Cultural Centre',      '2027-01-16 18:00:00', 199.00, 48),
+  (1, 'Festival of Indian Traditions', 'Cultural',   'Chandigarh', 'Sector 17 Cultural Plaza',       '2027-02-20 17:00:00', 299.00, 48),
+  (1, 'FutureTech Summit',             'Education',  'Tricity',    'Chitkara University Auditorium', '2027-01-03 10:00:00',   0.00, 48),
+  (1, 'AI Career & Skills Conference', 'Education',  'Mohali',     'Mohali Knowledge Centre',        '2027-01-30 10:30:00', 199.00, 48),
+  (1, 'Youth Leadership Workshop',     'Education',  'Chandigarh', 'Chitkara Seminar Hall',          '2027-02-15 11:00:00',   0.00, 48),
+  (2, 'EventVerse Demo Night',         'Music',      'Chandigarh', 'Sector 17 Plaza',                '2027-01-16 19:00:00', 499.00, 48),
+  (2, 'Tricity Startup Meetup',        'Technology', 'Mohali',     'IT City Hub',                    '2027-01-23 11:00:00',   0.00, 40),
+  (2, 'Sukhna Sunrise Run',            'Sports',     'Chandigarh', 'Sukhna Lake',                    '2027-02-07 06:00:00', 299.00, 100),
+  (2, 'Panchkula Food Carnival',       'Food',       'Panchkula',  'Cactus Garden Grounds',          '2027-02-14 17:00:00', 149.00, 80),
+  (2, 'Rock Garden Photo Walk',        'Workshops',  'Chandigarh', 'Rock Garden',                    '2027-02-21 08:00:00', 249.00, 30);
 
 INSERT INTO bookings (pass_code, user_id, event_id, amount) VALUES
-  ('EV-DM0D-8HJW-0', 2, 1, 998.00),
-  ('EV-DM0E-2NPZ-F', 3, 3, 299.00);
+  ('EV-DM0D-8HJW-0', 3, 23,  998.00),
+  ('EV-DM0E-2NPZ-F', 4, 25,  299.00),
+  ('EV-4KP2-7XQM-3', 5, 23,  499.00),
+  ('EV-9RT6-2HBN-7', 6,  3, 1197.00),
+  ('EV-H3M8-5ZQW-K', 7, 15,  599.00),
+  ('EV-2BWX-8NC4-P', 8,  6,  498.00),
+  ('EV-7QJD-3MRT-5', 9,  7,  299.00),
+  ('EV-K8V2-6PDF-Q', 10, 2,  598.00),
+  ('EV-5NHQ-9KTR-2', 3, 12,  149.00),
+  ('EV-W4JC-1GXB-8', 4,  4,  698.00),
+  ('EV-M6RP-4DVZ-6', 5, 10,    0.00),
+  ('EV-3TYK-7QHN-A', 6, 24,    0.00);
 
 INSERT INTO booking_seats (event_id, seat_no, booking_id) VALUES
-  (1, 'A1', 1), (1, 'A2', 1),
-  (3, 'C5', 2);
+  (23, 'A1', 1), (23, 'A2', 1),
+  (25, 'C5', 2),
+  (23, 'A5', 3),
+  (3,  'B1', 4), (3,  'B2', 4), (3, 'B3', 4),
+  (15, 'D4', 5),
+  (6,  'A1', 6), (6,  'A2', 6),
+  (7,  'C1', 7),
+  (2,  'B6', 8), (2,  'B7', 8),
+  (12, 'E1', 9),
+  (4,  'A3', 10), (4, 'A4', 10),
+  (10, 'F1', 11),
+  (24, 'B2', 12);
 
-INSERT INTO check_ins (booking_id) VALUES (2);
+INSERT INTO check_ins (booking_id) VALUES (3);
 
-INSERT INTO wishlist (user_id, event_id) VALUES (2, 2), (2, 4), (3, 1);
+INSERT INTO wishlist (user_id, event_id) VALUES (3, 7), (3, 15), (4, 23), (5, 2), (7, 19), (8, 10);
 
 -- ---------------------------------------------------------------
 -- 3. Booking inside a transaction
@@ -104,10 +155,10 @@ INSERT INTO wishlist (user_id, event_id) VALUES (2, 2), (2, 4), (3, 1);
 
 START TRANSACTION;
 INSERT INTO bookings (pass_code, user_id, event_id, amount)
-VALUES ('EV-7K3M-9QX2-T', 3, 1, 998.00);
+VALUES ('EV-7K3M-9QX2-T', 4, 23, 998.00);
 SET @bid = LAST_INSERT_ID();                        -- id of the booking just made
 INSERT INTO booking_seats (event_id, seat_no, booking_id)
-VALUES (1, 'B1', @bid), (1, 'B2', @bid);
+VALUES (23, 'B1', @bid), (23, 'B2', @bid);
 COMMIT;
 -- If any seat were already sold, the INSERT fails on the primary key
 -- and the application runs ROLLBACK, so no half-made booking is left.
@@ -136,7 +187,7 @@ SELECT e.title,
        COALESCE(SUM(b.amount), 0)  AS revenue
 FROM events e
 LEFT JOIN bookings b ON b.event_id = e.event_id
-WHERE e.organizer_id = 1
+WHERE e.organizer_id = 2
 GROUP BY e.event_id, e.title;
 
 -- Guest list with check-in status
@@ -145,7 +196,7 @@ SELECT u.name, b.pass_code,
 FROM bookings b
 JOIN users u          ON u.user_id = b.user_id
 LEFT JOIN check_ins c ON c.booking_id = b.booking_id
-WHERE b.event_id = 1;
+WHERE b.event_id = 23;
 
 -- Most popular category by seats sold
 SELECT e.category, COUNT(*) AS seats_sold
@@ -159,7 +210,7 @@ LIMIT 1;
 SELECT e.title, e.city, e.event_date
 FROM wishlist w
 JOIN events e ON e.event_id = w.event_id
-WHERE w.user_id = 2;
+WHERE w.user_id = 3;
 
 -- Gate check-in (scanning the same pass again fails on the primary key)
 INSERT INTO check_ins (booking_id)
