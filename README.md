@@ -28,6 +28,7 @@ EventVerse is a React single-page app for district events. Visitors can search e
 - [Testing](#testing)
 - [Accessibility](#accessibility)
 - [Performance](#performance)
+- [Database design](#database-design)
 - [Known limitations](#known-limitations)
 
 ---
@@ -176,6 +177,7 @@ npm run dev          # opens on http://localhost:5173
 eventverse-update/
 ├── api/
 │   └── events.js            # serverless function: Ticketmaster → normalised events
+├── database/schema.sql      # MySQL schema (3NF), sample data and queries
 ├── docs/screenshots/        # images used in this README
 ├── public/                  # favicon, robots.txt
 ├── src/
@@ -350,6 +352,23 @@ What was done:
   - Memoised `EventCard`.
   - Weather responses cached for 15 minutes.
   - The event feed refreshes at most every 10 minutes.
+
+---
+
+## Database design
+
+[`database/schema.sql`](database/schema.sql) is the planned MySQL database for the same data the app now keeps in localStorage. It is normalised to 3NF and has six tables: `users`, `events`, `bookings`, `booking_seats`, `check_ins` and `wishlist`.
+
+- The primary key `(event_id, seat_no)` on `booking_seats` stops a seat from being sold twice.
+- The primary key on `check_ins.booking_id` allows only one check-in per pass.
+- A booking and its seats are saved in one transaction.
+- The file also has sample data and queries for seats left, organizer revenue, the guest list and the most popular category.
+
+Run it in MySQL Workbench (**File → Open SQL Script**, then **Execute**), or from a terminal:
+
+```bash
+mysql -u root -p < database/schema.sql
+```
 
 ---
 
