@@ -177,7 +177,9 @@ npm run dev          # opens on http://localhost:5173
 eventverse-update/
 ├── api/
 │   └── events.js            # serverless function: Ticketmaster → normalised events
-├── database/schema.sql      # MySQL schema (3NF), sample data and queries
+├── database/
+│   ├── schema.sql           # MySQL schema (3NF), sample data and queries
+│   └── er-diagram.png/.svg  # ER diagram
 ├── docs/screenshots/        # images used in this README
 ├── public/                  # favicon, robots.txt
 ├── src/
@@ -358,6 +360,8 @@ What was done:
 ## Database design
 
 [`database/schema.sql`](database/schema.sql) is the planned MySQL database for the same data the app now keeps in localStorage. It is normalised to 3NF and has six tables: `users`, `events`, `bookings`, `booking_seats`, `check_ins` and `wishlist`.
+
+![EventVerse ER diagram](database/er-diagram.png)
 
 - The primary key `(event_id, seat_no)` on `booking_seats` stops a seat from being sold twice.
 - The primary key on `check_ins.booking_id` allows only one check-in per pass.
